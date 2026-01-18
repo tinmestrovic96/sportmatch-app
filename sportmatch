@@ -1,0 +1,637 @@
+sportmatch-app/
+├─ app/
+│  ├─ globals.css
+│  └─ page.tsx
+├─ components/
+│  ├─ Header.tsx
+│  ├─ Hero.tsx
+│  ├─ PlayerCard.tsx
+│  ├─ SportFilter.tsx
+│  └─ ui/
+│     └─ Button.tsx
+├─ data/
+│  └─ players.ts
+├─ lib/
+│  └─ utils.ts
+├─ tailwind.config.ts
+├─ postcss.config.js
+├─ package.json
+├─ tsconfig.json
+└─ next.config.js
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --background: 180 20% 98%;
+    --foreground: 200 25% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 200 25% 15%;
+
+    --primary: 174 72% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 15% 94%;
+    --secondary-foreground: 200 25% 20%;
+
+    --muted: 180 10% 92%;
+    --muted-foreground: 200 10% 45%;
+
+    --accent: 16 85% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --border: 180 15% 88%;
+    --radius: 0.75rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(174 72% 40%), hsl(180 65% 50%));
+    --gradient-accent: linear-gradient(135deg, hsl(16 85% 60%), hsl(25 90% 55%));
+
+    --shadow-soft: 0 4px 20px -4px hsl(200 25% 15% / 0.08);
+    --shadow-card: 0 8px 30px -8px hsl(200 25% 15% / 0.12);
+    --shadow-elevated: 0 20px 50px -15px hsl(200 25% 15% / 0.15);
+  }
+
+  .dark {
+    --background: 200 25% 8%;
+    --foreground: 180 15% 95%;
+  }
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+}
+
+h1,h2,h3,h4,h5,h6 {
+  @apply font-display font-bold tracking-tight;
+}
+
+.text-gradient-primary {
+  @apply bg-clip-text text-transparent;
+  background-image: var(--gradient-primary);
+}
+
+.bg-gradient-primary { background-image: var(--gradient-primary); }
+.bg-gradient-accent { background-image: var(--gradient-accent); }
+.shadow-soft { box-shadow: var(--shadow-soft); }
+.shadow-card { box-shadow: var(--shadow-card); }
+.shadow-elevated { box-shadow: var(--shadow-elevated); }
+"use client";
+
+import { useState } from "react";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { SportFilter } from "@/components/SportFilter";
+import { PlayerCard } from "@/components/PlayerCard";
+import { players } from "@/data/players";
+import { motion } from "framer-motion";
+
+export default function HomePage() {
+  const [selectedSport, setSelectedSport] = useState("all");
+
+  const filteredPlayers = selectedSport === "all"
+    ? players
+    : players.filter(player => player.sport === selectedSport);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <Hero />
+
+      <section className="py-12 md:py-16">
+        <div className="container">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-10"
+          >
+            <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
+              Players Near You
+            </h2>
+            <p className="text-muted-foreground max-w-xl mx-auto mb-8">
+              Browse athletes in your area and find your perfect match for training or competition.
+            </p>
+
+            <SportFilter selectedSport={selectedSport} onSelectSport={setSelectedSport} />
+          </motion.div>
+
+          {filteredPlayers.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {filteredPlayers.map((player, index) => (
+                <PlayerCard key={player.id} player={player} index={index} />
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-16"
+            >
+              <p className="text-muted-foreground text-lg">
+                No players found for this sport. Try another category!
+              </p>
+            </motion.div>
+          )}
+        </div>
+      </section>
+
+      <footer className="py-8 border-t border-border">
+        <div className="container text-center text-muted-foreground text-sm">
+          <p>© 2024 SportMatch. Connect, Play, Win.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+"use client";
+
+import { motion } from "framer-motion";
+import { MapPin, Bell, User } from "lucide-react";
+import { Button } from "./ui/Button";
+
+export function Header() {
+  return (
+    <motion.header
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border"
+    >
+      <div className="container flex items-center justify-between h-16">
+        <div className="flex items-center gap-2">
+          <div className="w-10 h-10 bg-gradient-primary rounded-xl flex items-center justify-center">
+            <MapPin className="w-5 h-5 text-primary-foreground" />
+          </div>
+          <span className="font-display font-bold text-xl text-foreground">
+            SportMatch
+          </span>
+        </div>
+
+        <nav className="hidden md:flex items-center gap-8">
+          <a href="#" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Find Players</a>
+          <a href="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Games</a>
+          <a href="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Community</a>
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" className="relative">
+            <Bell className="w-5 h-5" />
+            <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full" />
+          </Button>
+          <Button variant="default" size="sm" className="hidden sm:flex gap-2">
+            <User className="w-4 h-4" />
+            Sign In
+          </Button>
+        </div>
+      </div>
+    </motion.header>
+  );
+}
+"use client";
+
+import { motion } from "framer-motion";
+import { MapPin, Users, Zap } from "lucide-react";
+import { Button } from "./ui/Button";
+
+export function Hero() {
+  return (
+    <section className="relative overflow-hidden py-16 md:py-24">
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+      </div>
+
+      <div className="container">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-3xl mx-auto"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6"
+          >
+            <Zap className="w-4 h-4" />
+            Find your next teammate
+          </motion.div>
+
+          <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
+            Connect with <span className="text-gradient-primary">Sports Players</span> Near You
+          </h1>
+
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Discover athletes in your area who share your passion. Join games,
+            find training partners, and build your sports community.
+          </p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.5 }}
+            className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
+          >
+            <Button variant="hero" size="lg">
+              <MapPin className="w-5 h-5" />
+              Find Players Nearby
+            </Button>
+            <Button variant="outline" size="lg">
+              <Users className="w-5 h-5" />
+              Create a Game
+            </Button>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+            className="flex flex-wrap justify-center gap-8 md:gap-12"
+          >
+            {[
+              { value: "10K+", label: "Active Players" },
+              { value: "500+", label: "Daily Games" },
+              { value: "50+", label: "Sports" },
+            ].map((stat, index) => (
+              <div key={index} className="text-center">
+                <div className="font-display text-2xl md:text-3xl font-bold text-foreground">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+"use client";
+
+import { motion } from "framer-motion";
+import { MapPin, Star, MessageCircle } from "lucide-react";
+import { Button } from "./ui/Button";
+import { Badge } from "./ui/Badge"; // You can reuse Button variant logic for badges
+
+export interface Player {
+  id: string;
+  name: string;
+  avatar: string;
+  sport: string;
+  sportIcon: string;
+  skillLevel: "Beginner" | "Intermediate" | "Advanced" | "Pro";
+  distance: string;
+  rating: number;
+  gamesPlayed: number;
+  available: boolean;
+}
+
+interface PlayerCardProps {
+  player: Player;
+  index: number;
+}
+
+const skillColors = {
+  Beginner: "bg-secondary text-secondary-foreground",
+  Intermediate: "bg-primary/10 text-primary",
+  Advanced: "bg-accent/10 text-accent",
+  Pro: "bg-gradient-accent text-accent-foreground",
+};
+
+export function PlayerCard({ player, index }: PlayerCardProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1, duration: 0.4, ease: "easeOut" }}
+      whileHover={{ y: -5 }}
+      className="bg-card rounded-2xl p-5 shadow-card border border-border hover:border-primary/30 transition-all duration-300 group"
+    >
+      <div className="flex items-start gap-4">
+        <div className="relative">
+          <img src={player.avatar} alt={player.name} className="w-16 h-16 rounded-xl object-cover"/>
+          {player.available && <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-card"/>}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="font-display font-semibold text-lg text-foreground truncate">{player.name}</h3>
+            <span className="text-2xl">{player.sportIcon}</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-muted-foreground text-sm mb-3">
+            <MapPin className="w-3.5 h-3.5"/>
+            <span>{player.distance} away</span>
+            <span className="text-border">•</span>
+            <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500"/>
+            <span>{player.rating}</span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={skillColors[player.skillLevel] + " px-2 py-1 rounded-full text-xs font-medium"}>{player.skillLevel}</span>
+            <span className="text-xs text-muted-foreground">{player.gamesPlayed} games played</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2 mt-4 pt-4 border-t border-border">
+        <Button variant="outline" size="sm" className="flex-1">View Profile</Button>
+        <Button variant="default" size="sm" className="flex-1 gap-1.5">
+          <MessageCircle className="w-4 h-4"/> Connect
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
+"use client";
+
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+
+interface Sport {
+  id: string;
+  name: string;
+  icon: string;
+}
+
+const sports: Sport[] = [
+  { id: "all", name: "All Sports", icon: "🏆" },
+  { id: "basketball", name: "Basketball", icon: "🏀" },
+  { id: "soccer", name: "Soccer", icon: "⚽" },
+  { id: "tennis", name: "Tennis", icon: "🎾" },
+  { id: "volleyball", name: "Volleyball", icon: "🏐" },
+  { id: "running", name: "Running", icon: "🏃" },
+  { id: "cycling", name: "Cycling", icon: "🚴" },
+  { id: "swimming", name: "Swimming", icon: "🏊" },
+];
+
+interface SportFilterProps {
+  selectedSport: string;
+  onSelectSport: (sportId: string) => void;
+}
+
+export function SportFilter({ selectedSport, onSelectSport }: SportFilterProps) {
+  return (
+    <div className="flex flex-wrap gap-3 justify-center">
+      {sports.map((sport, index) => (
+        <motion.button
+          key={sport.id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.05, duration: 0.3 }}
+          onClick={() => onSelectSport(sport.id)}
+          className={cn(
+            "flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200",
+            selectedSport === sport.id
+              ? "bg-gradient-primary text-primary-foreground shadow-card"
+              : "bg-card text-card-foreground border border-border hover:border-primary hover:shadow-soft"
+          )}
+        >
+          <span className="text-lg">{sport.icon}</span>
+          <span>{sport.name}</span>
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+"use client";
+
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-soft hover:shadow-card",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline: "border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+        hero: "bg-gradient-accent text-accent-foreground shadow-elevated hover:shadow-card hover:scale-[1.02] active:scale-[0.98]",
+        sport: "bg-card text-card-foreground border border-border hover:border-primary hover:shadow-card",
+      },
+      size: {
+        default: "h-11 px-5 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-12 rounded-xl px-8 text-base",
+        xl: "h-14 rounded-xl px-10 text-lg",
+        icon: "h-10 w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+);
+
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
+}
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
+    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
+  }
+);
+
+Button.displayName = "Button";
+
+export { Button, buttonVariants };
+export interface Player {
+  id: string;
+  name: string;
+  avatar: string;
+  sport: string;
+  sportIcon: string;
+  skillLevel: "Beginner" | "Intermediate" | "Advanced" | "Pro";
+  distance: string;
+  rating: number;
+  gamesPlayed: number;
+  available: boolean;
+}
+
+export const players: Player[] = [
+  {
+    id: "1",
+    name: "Alex Rivera",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
+    sport: "basketball",
+    sportIcon: "🏀",
+    skillLevel: "Advanced",
+    distance: "0.5 km",
+    rating: 4.8,
+    gamesPlayed: 127,
+    available: true,
+  },
+  {
+    id: "2",
+    name: "Sarah Chen",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
+    sport: "tennis",
+    sportIcon: "🎾",
+    skillLevel: "Pro",
+    distance: "1.2 km",
+    rating: 4.9,
+    gamesPlayed: 203,
+    available: true,
+  },
+  {
+    id: "3",
+    name: "Marcus Johnson",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+    sport: "soccer",
+    sportIcon: "⚽",
+    skillLevel: "Intermediate",
+    distance: "0.8 km",
+    rating: 4.5,
+    gamesPlayed: 85,
+    available: false,
+  },
+  {
+    id: "4",
+    name: "Emma Williams",
+    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face",
+    sport: "volleyball",
+    sportIcon: "🏐",
+    skillLevel: "Advanced",
+    distance: "2.1 km",
+    rating: 4.7,
+    gamesPlayed: 156,
+    available: true,
+  },
+  {
+    id: "5",
+    name: "James Park",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
+    sport: "running",
+    sportIcon: "🏃",
+    skillLevel: "Beginner",
+    distance: "0.3 km",
+    rating: 4.3,
+    gamesPlayed: 34,
+    available: true,
+  },
+  {
+    id: "6",
+    name: "Olivia Brown",
+    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face",
+    sport: "cycling",
+    sportIcon: "🚴",
+    skillLevel: "Intermediate",
+    distance: "1.5 km",
+    rating: 4.6,
+    gamesPlayed: 92,
+    available: true,
+  },
+  {
+    id: "7",
+    name: "David Kim",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=face",
+    sport: "basketball",
+    sportIcon: "🏀",
+    skillLevel: "Pro",
+    distance: "3.2 km",
+    rating: 4.9,
+    gamesPlayed: 312,
+    available: false,
+  },
+  {
+    id: "8",
+    name: "Lisa Martinez",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face",
+    sport: "swimming",
+    sportIcon: "🏊",
+    skillLevel: "Advanced",
+    distance: "1.8 km",
+    rating: 4.7,
+    gamesPlayed: 145,
+    available: true,
+  },
+];
+export function cn(...classes: (string | undefined | false)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+import type { Config } from "tailwindcss";
+
+export default {
+  darkMode: ["class"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}", "./data/**/*.{ts,tsx}"],
+  theme: {
+    container: { center: true, padding: "1.5rem" },
+    extend: {},
+  },
+  plugins: [],
+} satisfies Config;
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+{
+  "name": "sportmatch-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "framer-motion": "^10.12.16",
+    "lucide-react": "^0.278.0",
+    "next": "13.5.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "tailwindcss": "^3.3.2",
+    "class-variance-authority": "^1.2.1",
+    "@radix-ui/react-slot": "^1.1.3"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0",
+    "typescript": "^5.2.2"
+  }
+}
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "types": ["node"]
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  swcMinify: true,
+};
+
+module.exports = nextConfig;
